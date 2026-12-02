@@ -1,3 +1,21 @@
+## CIS 285 Final Project
+
+**Mohamad Hamida — Expense Comments**
+
+Participants can post comments on the expense edit page and see each
+comment's author and timestamp.
+
+1. Create a Codespace on `main` and open port 3000.
+2. Go to `/groups/final-demo`, open **Pizza** for editing, and scroll to
+   **Comments**.
+3. Choose a participant, post a comment, and refresh to verify it was saved.
+
+[Feature plan and test results](docs/final/feature-plan.md) ·
+[Pull request #1](https://github.com/mhamida2/cis285-final-mhamida/pull/1)
+
+Based on [Spliit](https://github.com/spliit-app/spliit), by Sebastien
+Castiel and contributors, under the MIT License.
+
 # CIS 285 Final Project Starter (Spliit)
 
 This repository is the **starter template** for the CIS 285 Software Engineering Tools final project at the University of Michigan–Dearborn. It contains [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3) (Nov 12, 2026), plus a dev container set up for GitHub Codespaces.

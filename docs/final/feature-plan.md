@@ -106,10 +106,10 @@ does not submit any pending edits to the expense.
 
 | Requirement | Automated result | Manual check |
 | --- | --- | --- |
-| FR-01 — Add a comment | Jest comment creation test: passed | Pending |
-| FR-02 — View saved comments oldest first | Jest verifies creation-time and ID ordering: passed | Pending |
-| FR-03 — Validate comment length | Jest verifies blank and over-500-character rejection: passed | Pending |
-| FR-04 — Validate the author’s group | Jest verifies cross-group authors are rejected; also verifies expense group validation: passed | Pending |
-| NFR-01 — Preserve existing expense editing | `npm test`: 44 suites and 520 tests passed | Pending |
-| Demo seed — Idempotent `seed:demo` | Live run blocked by database access error P1010; repeat/count check pending | Pending |
-| Type check | `npm run check-types`: passed | N/A |
+| FR-01 — Add a comment | Jest comment creation test passed. | Passed. Posted “Used coupon” as John and confirmed the author and timestamp appeared. |
+| FR-02 — View saved comments oldest first | Jest confirmed ordering by creation time and ID. | Passed for persistence. The posted comment was still visible after refreshing. |
+| FR-03 — Validate comment length | Jest confirmed rejection of blank and over-500-character comments. | Passed for empty input. The browser blocked submission and displayed “Please fill out this field.” |
+| FR-04 — Validate the author’s group | Jest confirmed rejection of an author from another group and checked that the expense belongs to the group. | Covered by the automated tests. |
+| NFR-01 — Preserve existing expense editing | Full Jest run passed all 520 tests across 44 suites. | Opened the expense edit page and tested comments. |
+| Demo seed — `seed:demo` | `npm run seed:demo` completed twice after updating the script to load `.env`. | Opened `/groups/final-demo` and tested the comments panel. |
+| Type check | `npm run check-types` completed without errors. | N/A |
