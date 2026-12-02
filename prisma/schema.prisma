@@ -33,6 +33,7 @@ model Participant {
   groupId         String
   expensesPaidBy  Expense[]
   expensesPaidFor ExpensePaidFor[]
+  comments        ExpenseComment[]
 }
 
 model Category {
@@ -66,6 +67,7 @@ model Expense {
   recurrenceRule         RecurrenceRule?       @default(NONE)
   recurringExpenseLink   RecurringExpenseLink?
   recurringExpenseLinkId String?
+  comments               ExpenseComment[]
 }
 
 model ExpenseDocument {
@@ -120,6 +122,19 @@ model ExpensePaidFor {
   shares        Int         @default(1)
 
   @@id([expenseId, participantId])
+}
+
+model ExpenseComment {
+  id         String       @id
+  expenseId  String
+  expense    Expense      @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  authorId   String?
+  author     Participant? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String
+  body       String
+  createdAt  DateTime     @default(now())
+
+  @@index([expenseId, createdAt, id])
 }
 
 model Activity {

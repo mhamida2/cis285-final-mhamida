@@ -15,6 +15,7 @@
     "check-formatting": "prettier -c src e2e perf playwright.config.ts",
     "prettier": "prettier -w src e2e perf playwright.config.ts",
     "postinstall": "prisma migrate deploy && prisma generate",
+    "seed:demo": "node --env-file=.env --import tsx ./src/scripts/seedDemo.ts",
     "build-image": "./scripts/build-image.sh",
     "start-container": "docker compose --env-file container.env up",
     "test": "jest",

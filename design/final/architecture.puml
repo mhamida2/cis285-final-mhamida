@@ -1,0 +1,85 @@
+@startuml architecture
+!theme plain
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+component "Browser" as Browser
+
+package "Next.js application" {
+  package "src/app/" {
+    component "RootLayout\n(TRPCProvider)" as RootLayout
+    component "groups/[groupId]/expenses/create/page.tsx\nExpensePage (Server Component)" as ExpensePage
+    component "groups/[groupId]/expenses/create-expense-form.tsx\nCreateExpenseForm (Client Component)" as CreateExpenseForm
+    component "groups/[groupId]/expenses/expense-form.tsx\nExpenseForm" as ExpenseForm
+    component "groups/[groupId]/expenses/category-icon.tsx\nCategoryIcon" as CategoryIcon
+  }
+
+  package "src/components/" {
+    component "CategorySelector\nCurrencySelector\nExpenseDocumentsInput\nSubmitButton\nui/* controls" as FormControls
+  }
+
+  component "src/trpc/client.tsx\nReact Query + httpBatchLink" as TrpcClient
+}
+
+package "tRPC server" {
+  component "src/app/api/trpc/[trpc]/route.ts\nfetchRequestHandler" as TrpcEndpoint
+  component "src/trpc/routers/_app.ts\nappRouter" as AppRouter
+  component "groups.get\ncategories.list" as ReadProcedures
+  component "groups.expenses.create\ncreateGroupExpenseProcedure" as CreateProcedure
+}
+
+package "Shared server logic (src/lib/)" {
+  component "schemas.ts\nexpenseFormSchema" as ExpenseSchema
+  component "api.ts\ngetGroup() / getCategories()\ncreateExpense() / logActivity()" as Api
+  component "prisma.ts\nPrisma Client + PrismaPg adapter" as PrismaClient
+}
+
+database "PostgreSQL" as PostgreSQL
+
+Browser --> ExpensePage : GET create-expense route
+ExpensePage --> Browser : renders route and form shell
+RootLayout --> ExpensePage : wraps route with TRPCProvider
+ExpensePage --> CreateExpenseForm : renders with groupId and feature flags
+CreateExpenseForm --> ExpenseForm : renders after group and categories load
+ExpenseForm --> FormControls : renders fields and submit controls\ncollects user input
+FormControls --> CategoryIcon : category display
+Browser --> FormControls : enters expense values and submits
+
+CreateExpenseForm --> TrpcClient : useQuery(groups.get,\ncategories.list)\nuseMutation(expenses.create)
+TrpcClient --> TrpcEndpoint : HTTP requests to /api/trpc\n(httpBatchLink)
+TrpcEndpoint --> AppRouter : dispatches request with tRPC context
+AppRouter --> ReadProcedures : routes group/category queries
+ReadProcedures --> Api : getGroup(groupId)\ngetCategories()
+Api --> PrismaClient : read group + participants;\nread categories
+
+AppRouter --> CreateProcedure : routes groups.expenses.create
+CreateProcedure --> ExpenseSchema : validates expenseFormValues
+ExpenseForm --> ExpenseSchema : zodResolver validates and\ntransforms form values client-side
+CreateProcedure --> Api : calls createExpense(values,\ngroupId, participantId, expenseId)
+Api --> PrismaClient : verifies group and participants;\nlogs CREATE_EXPENSE activity;\ncreates expense and related rows
+PrismaClient --> PostgreSQL : SQL reads/writes via PostgreSQL adapter
+
+PostgreSQL --> PrismaClient : query results
+PrismaClient --> Api : persisted expense / read data
+Api --> CreateProcedure : created expense
+CreateProcedure --> AppRouter : returns expenseId
+AppRouter --> TrpcEndpoint : serializes tRPC response
+TrpcEndpoint --> TrpcClient : mutation/query response
+TrpcClient --> CreateExpenseForm : supplies query data;\nresolves create mutation
+CreateExpenseForm --> Browser : invalidates expense/stats queries;\nnavigates to group
+
+note right of ExpenseForm
+  On submit, the form converts amounts
+  to minor units and prepares split
+  values before calling the mutation.
+end note
+
+note right of Api
+  createExpense rejects unknown groups
+  and participants before persistence.
+  Expense creation includes paid-for
+  shares, documents and optional
+  recurring-expense link data.
+end note
+@enduml
