@@ -321,6 +321,19 @@
       "retry": "Retry"
     }
   },
+  "ExpenseComments": {
+    "title": "Comments",
+    "author": "Comment as",
+    "selectAuthor": "Select a participant",
+    "comment": "Comment",
+    "placeholder": "Write a comment...",
+    "post": "Post comment",
+    "posting": "Posting...",
+    "loading": "Loading comments...",
+    "empty": "No comments yet.",
+    "postError": "Could not post your comment. Please try again.",
+    "loadError": "Could not load comments. Please reload the page."
+  },
   "CreateFromReceipt": {
     "Dialog": {
       "triggerTitle": "Create expense from receipt",

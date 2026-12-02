@@ -101,3 +101,15 @@ The comments panel has its own submit action so posting a comment
 does not submit any pending edits to the expense.
 
 [Expense comment sequence diagram](../../design/final/sequence.puml)
+
+## 5. Test results
+
+| Requirement | Automated result | Manual check |
+| --- | --- | --- |
+| FR-01 — Add a comment | Jest comment creation test: passed | Pending |
+| FR-02 — View saved comments oldest first | Jest verifies creation-time and ID ordering: passed | Pending |
+| FR-03 — Validate comment length | Jest verifies blank and over-500-character rejection: passed | Pending |
+| FR-04 — Validate the author’s group | Jest verifies cross-group authors are rejected; also verifies expense group validation: passed | Pending |
+| NFR-01 — Preserve existing expense editing | `npm test`: 44 suites and 520 tests passed | Pending |
+| Demo seed — Idempotent `seed:demo` | Live run blocked by database access error P1010; repeat/count check pending | Pending |
+| Type check | `npm run check-types`: passed | N/A |
