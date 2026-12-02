@@ -1,0 +1,31 @@
+@startuml expense_comments
+actor Participant
+participant "Expense edit page" as UI
+participant "tRPC expense router" as API
+participant "Prisma Client" as DB
+
+Participant -> UI : opens the expense edit page
+UI -> API : listComments(groupId, expenseId)
+API -> DB : verify expense and read saved comments
+DB --> API : comments ordered oldest first
+API --> UI : display comments
+
+Participant -> UI : selects an author and posts a comment
+UI -> API : addComment(groupId, expenseId, authorId, body)
+API -> API : trim and validate comment length
+
+alt invalid comment length
+  API --> UI : show validation error
+else valid comment length
+  API -> DB : look up expense and author within the group
+  DB --> API : matching records
+  alt expense or author does not match
+    API --> UI : show error
+  else expense and author match
+    API -> DB : save comment with author name and timestamp
+    DB --> API : saved comment
+    API --> UI : confirm success
+    UI -> API : refresh comment list
+  end
+end
+@enduml

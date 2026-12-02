@@ -1,0 +1,125 @@
+@startuml data_model
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class Group {
+  id: String <<PK>>
+  name: String
+  information: String?
+  currency: String
+  currencyCode: String?
+  createdAt: DateTime
+  deleteAt: DateTime?
+}
+
+class Participant {
+  id: String <<PK>>
+  name: String
+  groupId: String <<FK>>
+}
+
+class Category {
+  id: Int <<PK>>
+  grouping: String
+  name: String
+}
+
+class Expense {
+  id: String <<PK>>
+  expenseDate: DateTime
+  title: String
+  categoryId: Int
+  amount: Int
+  originalAmount: Int?
+  originalCurrency: String?
+  conversionRate: Decimal?
+  paidById: String <<FK>>
+  groupId: String <<FK>>
+  isReimbursement: Boolean
+  splitMode: SplitMode
+  createdAt: DateTime
+  notes: String?
+  recurrenceRule: RecurrenceRule?
+  recurringExpenseLinkId: String?
+}
+
+class ExpenseDocument {
+  id: String <<PK>>
+  url: String
+  width: Int
+  height: Int
+  expenseId: String?
+}
+
+class RecurringExpenseLink {
+  id: String <<PK>>
+  groupId: String
+  currentFrameExpenseId: String <<FK, unique>>
+  nextExpenseCreatedAt: DateTime?
+  nextExpenseDate: DateTime
+  anchorDay: Int?
+}
+
+class ExpensePaidFor {
+  expenseId: String <<PK, FK>>
+  participantId: String <<PK, FK>>
+  shares: Int
+}
+
+class Activity {
+  id: String <<PK>>
+  groupId: String <<FK>>
+  time: DateTime
+  activityType: ActivityType
+  participantId: String?
+  expenseId: String?
+  data: String?
+}
+
+enum SplitMode {
+  EVENLY
+  BY_SHARES
+  BY_PERCENTAGE
+  BY_AMOUNT
+}
+
+enum RecurrenceRule {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum ActivityType {
+  UPDATE_GROUP
+  CREATE_EXPENSE
+  UPDATE_EXPENSE
+  DELETE_EXPENSE
+  SCHEDULE_GROUP_DELETION
+  RESTORE_GROUP
+}
+
+Group "1" *-- "0..*" Participant : participants
+Group "1" *-- "0..*" Expense : expenses
+Group "1" *-- "0..*" Activity : activities
+
+Category "0..1" <-- "0..*" Expense : category
+Participant "1" <-- "0..*" Expense : payer
+Expense "0..1" <-- "0..*" ExpenseDocument : attached documents
+
+Participant "1" <-- "0..*" ExpensePaidFor : cost sharer
+Expense "1" <-- "0..*" ExpensePaidFor : split allocation
+
+Expense "1" -- "0..1" RecurringExpenseLink : current frame / optional link
+
+Expense ..> SplitMode : splitMode
+Expense ..> RecurrenceRule : recurrenceRule
+Activity ..> ActivityType : activityType
+
+note bottom of Activity
+  participantId and expenseId are optional scalar fields
+  in the schema; no Prisma relations are declared for them.
+end note
+@enduml
